@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>雲林縣立虎尾國中 115學年度暑期輔導課程查詢系統</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Vue 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    
+    /* Subject Category Colors */
+    .bg-chinese { background-color: #fef2f2; color: #991b1b; border-color: #fca5a5; }
+    .bg-english { background-color: #ecfdf5; color: #065f46; border-color: #6ee7b7; }
+    .bg-math { background-color: #eff6ff; color: #1e40af; border-color: #93c5fd; }
+    .bg-science { background-color: #f0fdf4; color: #166534; border-color: #86efac; }
+    .bg-social { background-color: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .bg-art { background-color: #faf5ff; color: #6b21a8; border-color: #d8b4fe; }
+    .bg-activity { background-color: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    
+    .badge-chinese { background-color: #fee2e2; color: #991b1b; }
+    .badge-english { background-color: #d1fae5; color: #065f46; }
+    .badge-math { background-color: #dbeafe; color: #1e40af; }
+    .badge-science { background-color: #dcfce7; color: #166534; }
+    .badge-social { background-color: #fef3c7; color: #92400e; }
+    .badge-art { background-color: #f3e8ff; color: #6b21a8; }
+    .badge-activity { background-color: #e2e8f0; color: #334155; }
+
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background-color: #ffffff; font-size: 12pt; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      .page-break { page-break-after: always; }
+    }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <div id="app" class="flex-1 flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 text-white shadow-md no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="flex items-center space-x-3">
+            <div class="bg-white/10 p-3 rounded-2xl backdrop-blur-md border border-white/20 text-indigo-300 text-2xl shadow-inner">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="bg-indigo-500/30 text-indigo-200 text-xs px-2.5 py-0.5 rounded-full border border-indigo-400/30 font-medium">115學年度</span>
+                <span class="bg-emerald-500/20 text-emerald-300 text-xs px-2.5 py-0.5 rounded-full border border-emerald-400/30 font-medium">暑期輔導課表</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white mt-0.5">雲林縣立虎尾國民中學</h1>
+            </div>
+          </div>
+          
+          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-300">
+            <div class="bg-white/5 border border-white/10 px-3 py-1.5 rounded-lg flex items-center gap-2">
+              <i class="fa-regular fa-calendar-check text-indigo-400"></i>
+              <span>實施日期: <strong>115.08.03 ~ 115.08.21</strong></span>
+            </div>
+            <div class="bg-white/5 border border-white/10 px-3 py-1.5 rounded-lg flex items-center gap-2">
+              <i class="fa-regular fa-clock text-indigo-400"></i>
+              <span>列印時間: 115.07.28</span>
+            </div>
+            <button @click="window.print()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-1.5 rounded-lg transition-all flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-print"></i>
+              <span>列印課表</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs & Global Search -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2">
+          <!-- Main Mode Switcher Tabs -->
+          <div class="flex space-x-1 overflow-x-auto py-1 no-scrollbar">
+            <button 
+              @click="activeTab = 'teacher'"
+              :class="activeTab === 'teacher' ? 'bg-indigo-50 text-indigo-700 font-semibold border-indigo-200' : 'text-slate-600 hover:bg-slate-50 border-transparent'"
+              class="px-4 py-2 text-sm rounded-xl border transition-all flex items-center gap-2 whitespace-nowrap">
+              <i class="fa-solid fa-chalkboard-user"></i>
+              <span>教師課表查詢</span>
+            </button>
+            <button 
+              @click="activeTab = 'class'"
+              :class="activeTab === 'class' ? 'bg-indigo-50 text-indigo-700 font-semibold border-indigo-200' : 'text-slate-600 hover:bg-slate-50 border-transparent'"
+              class="px-4 py-2 text-sm rounded-xl border transition-all flex items-center gap-2 whitespace-nowrap">
+              <i class="fa-solid fa-users-rectangle"></i>
+              <span>班級課表查詢</span>
+            </button>
+            <button 
+              @click="activeTab = 'matrix'"
+              :class="activeTab === 'matrix' ? 'bg-indigo-50 text-indigo-700 font-semibold border-indigo-200' : 'text-slate-600 hover:bg-slate-50 border-transparent'"
+              class="px-4 py-2 text-sm rounded-xl border transition-all flex items-center gap-2 whitespace-nowrap">
+              <i class="fa-solid fa-table-cells"></i>
+              <span>全校時段矩陣</span>
+            </button>
+            <button 
+              @click="activeTab = 'free_periods'"
+              :class="activeTab === 'free_periods' ? 'bg-indigo-50 text-indigo-700 font-semibold border-indigo-200' : 'text-slate-600 hover:bg-slate-50 border-transparent'"
+              class="px-4 py-2 text-sm rounded-xl border transition-all flex items-center gap-2 whitespace-nowrap">
+              <i class="fa-solid fa-user-clock"></i>
+              <span>空堂/代課檢索</span>
+            </button>
+            <button 
+              @click="activeTab = 'stats'"
+              :class="activeTab === 'stats' ? 'bg-indigo-50 text-indigo-700 font-semibold border-indigo-200' : 'text-slate-600 hover:bg-slate-50 border-transparent'"
+              class="px-4 py-2 text-sm rounded-xl border transition-all flex items-center gap-2 whitespace-nowrap">
+              <i class="fa-solid fa-chart-pie"></i>
+              <span>課程統計分析</span>
+            </button>
+          </div>
+
+          <!-- Quick Search Input -->
+          <div class="relative w-full sm:w-64">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input 
+              v-model="searchQuery" 
+              type="text" 
+              placeholder="搜尋教師、班級、科目..." 
+              class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+            <button 
+              v-if="searchQuery" 
+              @click="searchQuery = ''" 
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+              <i class="fa-solid fa-circle-xmark text-xs"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+      <!-- TAB 1: TEACHER SCHEDULE -->
+      <section v-if="activeTab === 'teacher'">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          
+          <!-- Left Control Panel: Teacher List & Domain Filter -->
+          <div class="lg:col-span-1 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm no-print space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-user-group text-indigo-600"></i>
+                <span>選擇教師 ({{ filteredTeachers.length }})</span>
+              </h2>
+              <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-mono">{{ selectedTeacher ? selectedTeacher.id : '' }}</span>
+            </div>
+
+            <!-- Subject Category Filters -->
+            <div class="flex flex-wrap gap-1">
+              <button 
+                v-for="cat in ['全部', '語文', '數學', '自然', '社會', '藝能']" 
+                :key="cat"
+                @click="teacherCategoryFilter = cat"
+                :class="teacherCategoryFilter === cat ? 'bg-indigo-600 text-white font-medium' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                class="px-2.5 py-1 text-xs rounded-lg transition-all">
+                {{ cat }}
+              </button>
+            </div>
+
+            <!-- Teacher Scrollable List -->
+            <div class="max-h-[500px] overflow-y-auto space-y-1.5 pr-1">
+              <button 
+                v-for="t in filteredTeachers" 
+                :key="t.id"
+                @click="selectedTeacherId = t.id"
+                :class="selectedTeacherId === t.id ? 'bg-indigo-50 border-indigo-300 text-indigo-900 font-semibold shadow-xs' : 'border-slate-100 hover:bg-slate-50 text-slate-700'"
+                class="w-full text-left px-3 py-2 rounded-xl border text-xs sm:text-sm flex items-center justify-between transition-all group">
+                <div class="flex items-center space-x-2">
+                  <span class="w-6 text-slate-400 font-mono text-xs group-hover:text-indigo-600">{{ t.id }}</span>
+                  <span class="font-medium text-slate-800">{{ t.name }}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span :class="getCategoryBadgeClass(t.category)" class="text-[10px] px-1.5 py-0.5 rounded-md font-medium">
+                    {{ t.subject }}
+                  </span>
+                  <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">
+                    {{ getTeacherTotalHours(t) }}節
+                  </span>
+                </div>
+              </button>
+              
+              <div v-if="filteredTeachers.length === 0" class="text-center py-8 text-slate-400 text-xs">
+                <i class="fa-solid fa-user-slash text-2xl mb-2 block text-slate-300"></i>
+                無符合條件的教師
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Display: Teacher Timetable -->
+          <div class="lg:col-span-3">
+            <div v-if="selectedTeacher" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5 print-shadow-none">
+              
+              <!-- Teacher Header Meta -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div class="flex items-center space-x-3">
+                  <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                    {{ selectedTeacher.name.charAt(0) }}
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h2 class="text-xl font-bold text-slate-900">{{ selectedTeacher.name }} 老師課表</h2>
+                      <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">編號: {{ selectedTeacher.id }}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                      專任領域：<span class="font-medium text-slate-700">{{ selectedTeacher.subject }}</span> | 
+                      暑期授課總節數：<strong class="text-indigo-600 font-semibold">{{ getTeacherTotalHours(selectedTeacher) }} 節/週</strong>
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Stats Badges -->
+                <div class="flex items-center gap-2">
+                  <div class="bg-indigo-50 border border-indigo-100 px-3 py-1.5 rounded-xl text-center">
+                    <span class="text-[10px] text-indigo-500 block uppercase font-medium">任教班級數</span>
+                    <span class="text-sm font-bold text-indigo-700">{{ getTeacherUniqueClasses(selectedTeacher).length }} 班</span>
+                  </div>
+                  <div class="bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-xl text-center">
+                    <span class="text-[10px] text-emerald-500 block uppercase font-medium">授課天數</span>
+                    <span class="text-sm font-bold text-emerald-700">{{ getTeacherActiveDays(selectedTeacher) }} 天</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Timetable Grid -->
+              <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-center text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-800 text-white">
+                      <th class="p-2 sm:p-3 border border-slate-700 w-16 sm:w-24">節次</th>
+                      <th class="p-2 sm:p-3 border border-slate-700 w-20 sm:w-28">時間</th>
+                      <th v-for="day in days" :key="day" class="p-2 sm:p-3 border border-slate-700">
+                        星期{{ day }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- Cleaning / Morning Row -->
+                    <tr class="bg-slate-50/70 text-slate-500 text-xs">
+                      <td class="p-2 border border-slate-200 font-medium">打掃時間</td>
+                      <td class="p-2 border border-slate-200 font-mono">07:40 - 08:10</td>
+                      <td v-for="day in days" :key="'clean_'+day" class="p-2 border border-slate-200 text-slate-400">
+                        早自習 / 環境整潔
+                      </td>
+                    </tr>
+
+                    <!-- Periods 1 to 4 -->
+                    <tr v-for="period in periods" :key="period.id" class="hover:bg-slate-50/50 transition-colors">
+                      <td class="p-2 sm:p-3 border border-slate-200 font-bold bg-slate-50 text-slate-700">
+                        {{ period.name }}
+                      </td>
+                      <td class="p-2 border border-slate-200 font-mono text-slate-500 text-xs">
+                        {{ period.time }}
+                      </td>
+                      <td v-for="day in days" :key="day + '_' + period.id" class="p-2 border border-slate-200 h-20 vertical-align-top">
+                        <div v-if="getLesson('teacher', selectedTeacher.id, day, period.id)" 
+                             :class="getSubjectStyle(getLesson('teacher', selectedTeacher.id, day, period.id).subject)"
+                             class="h-full w-full p-2 rounded-xl border flex flex-col justify-center items-center shadow-xs transition-transform hover:-translate-y-0.5">
+                          <span class="font-bold text-sm">{{ getLesson('teacher', selectedTeacher.id, day, period.id).subject }}</span>
+                          <span class="text-xs font-medium opacity-90 mt-0.5 px-2 py-0.5 bg-white/60 rounded-md">
+                            {{ getLesson('teacher', selectedTeacher.id, day, period.id).class }}
+                          </span>
+                        </div>
+                        <div v-else class="h-full flex items-center justify-center text-slate-300 text-xs italic">
+                          - 空堂 -
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Teacher Summary List of Classes -->
+              <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-medium text-slate-800">授課對象：</span>
+                  <div class="flex flex-wrap gap-1">
+                    <span 
+                      v-for="c in getTeacherUniqueClasses(selectedTeacher)" 
+                      :key="c"
+                      @click="switchToClass(c)"
+                      class="bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-2 py-0.5 rounded-md font-medium cursor-pointer transition-colors no-print">
+                      {{ c }} <i class="fa-solid fa-arrow-right text-[9px] opacity-70"></i>
+                    </span>
+                  </div>
+                </div>
+                <div class="text-slate-400">
+                  雲林縣立虎尾國中 115暑輔
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 2: CLASS SCHEDULE -->
+      <section v-if="activeTab === 'class'">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          
+          <!-- Left Selector: Grade & Class Selector -->
+          <div class="lg:col-span-1 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm no-print space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-school text-indigo-600"></i>
+                <span>選擇班級</span>
+              </h2>
+              <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-mono">共 {{ classes.length }} 班</span>
+            </div>
+
+            <!-- Grade Filter Buttons -->
+            <div class="grid grid-cols-4 gap-1">
+              <button 
+                v-for="g in ['全部', '7年級', '8年級', '9年級']" 
+                :key="g"
+                @click="selectedGradeFilter = g"
+                :class="selectedGradeFilter === g ? 'bg-indigo-600 text-white font-medium' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                class="py-1 text-xs rounded-lg transition-all text-center">
+                {{ g }}
+              </button>
+            </div>
+
+            <!-- Class Cards List -->
+            <div class="space-y-2">
+              <button 
+                v-for="c in filteredClasses" 
+                :key="c.id"
+                @click="selectedClassId = c.id"
+                :class="selectedClassId === c.id ? 'bg-indigo-50 border-indigo-300 text-indigo-900 font-semibold shadow-xs' : 'border-slate-100 hover:bg-slate-50 text-slate-700'"
+                class="w-full text-left p-3 rounded-xl border text-sm flex items-center justify-between transition-all">
+                <div class="flex items-center space-x-2">
+                  <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">
+                    {{ c.name.replace('年', '').replace('班', '') }}
+                  </div>
+                  <div>
+                    <div class="font-bold text-slate-800">{{ c.name }}</div>
+                    <div class="text-[11px] text-slate-500">導師：{{ c.homeroom }}</div>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Display: Class Timetable -->
+          <div class="lg:col-span-3">
+            <div v-if="selectedClass" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5 print-shadow-none">
+              
+              <!-- Class Banner Header -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div class="flex items-center space-x-3">
+                  <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                    {{ selectedClass.name }}
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h2 class="text-xl font-bold text-slate-900">{{ selectedClass.name }} 暑輔課表</h2>
+                      <span class="text-xs font-mono bg-indigo-50 text-indigo-600 border border-indigo-200 px-2 py-0.5 rounded-md font-medium">
+                        導師：{{ selectedClass.homeroom }} 老師
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                      班級編號：<span class="font-mono text-slate-700">{{ selectedClass.id }}</span> | 
+                      每週課時：<strong class="text-indigo-600">20 節 (每週一至週五，第一至四節)</strong>
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 no-print">
+                  <span class="text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border">
+                    <i class="fa-solid fa-circle-info text-indigo-500 mr-1"></i> 點擊教師名稱可跳轉
+                  </span>
+                </div>
+              </div>
+
+              <!-- Timetable Grid -->
+              <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-center text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-800 text-white">
+                      <th class="p-2 sm:p-3 border border-slate-700 w-16 sm:w-24">節次</th>
+                      <th class="p-2 sm:p-3 border border-slate-700 w-20 sm:w-28">時間</th>
+                      <th v-for="day in days" :key="day" class="p-2 sm:p-3 border border-slate-700">
+                        星期{{ day }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="bg-slate-50/70 text-slate-500 text-xs">
+                      <td class="p-2 border border-slate-200 font-medium">打掃時間</td>
+                      <td class="p-2 border border-slate-200 font-mono">07:40 - 08:10</td>
+                      <td v-for="day in days" :key="'clean_c_'+day" class="p-2 border border-slate-200 text-slate-400">
+                        早自習 / 環境整潔
+                      </td>
+                    </tr>
+
+                    <tr v-for="period in periods" :key="period.id" class="hover:bg-slate-50/50 transition-colors">
+                      <td class="p-2 sm:p-3 border border-slate-200 font-bold bg-slate-50 text-slate-700">
+                        {{ period.name }}
+                      </td>
+                      <td class="p-2 border border-slate-200 font-mono text-slate-500 text-xs">
+                        {{ period.time }}
+                      </td>
+                      <td v-for="day in days" :key="day + '_' + period.id" class="p-2 border border-slate-200 h-20 vertical-align-top">
+                        <div v-if="getClassLesson(selectedClass.name, day, period.id)" 
+                             :class="getSubjectStyle(getClassLesson(selectedClass.name, day, period.id).subject)"
+                             class="h-full w-full p-2 rounded-xl border flex flex-col justify-center items-center shadow-xs transition-transform hover:-translate-y-0.5">
+                          <span class="font-bold text-sm">{{ getClassLesson(selectedClass.name, day, period.id).subject }}</span>
+                          <button 
+                            v-if="getClassLesson(selectedClass.name, day, period.id).teacher"
+                            @click="switchToTeacherByName(getClassLesson(selectedClass.name, day, period.id).teacher)"
+                            class="text-xs font-medium opacity-90 mt-0.5 px-2 py-0.5 bg-white/70 hover:bg-white rounded-md transition-colors flex items-center gap-1 group no-print">
+                            <span>{{ getClassLesson(selectedClass.name, day, period.id).teacher }}</span>
+                            <i class="fa-solid fa-user-pen text-[9px] opacity-50 group-hover:opacity-100"></i>
+                          </button>
+                          <span v-else class="text-xs text-slate-500 mt-0.5 font-normal">(無指導教師)</span>
+                          <span v-if="getClassLesson(selectedClass.name, day, period.id).teacher" class="print-only text-xs font-medium">
+                            {{ getClassLesson(selectedClass.name, day, period.id).teacher }}
+                          </span>
+                        </div>
+                        <div v-else class="h-full flex items-center justify-center text-slate-300 text-xs italic">
+                          - 無排課 -
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Subject Distribution Summary Card -->
+              <div class="pt-3 border-t border-slate-100">
+                <h3 class="text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">本班課程科目分配統計</h3>
+                <div class="flex flex-wrap gap-2">
+                  <div 
+                    v-for="(count, subj) in getClassSubjectBreakdown(selectedClass.name)" 
+                    :key="subj"
+                    :class="getSubjectStyle(subj)"
+                    class="px-2.5 py-1 rounded-lg border text-xs font-medium flex items-center gap-1.5">
+                    <span>{{ subj }}</span>
+                    <span class="bg-white/80 text-slate-800 font-bold px-1.5 py-0.2 rounded-md text-[11px]">{{ count }}節</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 3: MASTER PERIOD MATRIX VIEW -->
+      <section v-if="activeTab === 'matrix'">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-table-cells text-indigo-600"></i>
+                <span>全校暑輔時段課表總覽</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">可切換不同星期或節次，一次查看全校各班上課狀態</p>
+            </div>
+
+            <!-- Matrix Day Selector & Period Selector -->
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                <span class="text-xs text-slate-500 px-2 font-medium">星期:</span>
+                <button 
+                  v-for="d in days" 
+                  :key="d" 
+                  @click="matrixDay = d"
+                  :class="matrixDay === d ? 'bg-indigo-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:bg-slate-200'"
+                  class="px-3 py-1 text-xs rounded-lg transition-all">
+                  星期{{ d }}
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                <span class="text-xs text-slate-500 px-2 font-medium">節次:</span>
+                <button 
+                  v-for="p in periods" 
+                  :key="p.id" 
+                  @click="matrixPeriod = p.id"
+                  :class="matrixPeriod === p.id ? 'bg-indigo-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:bg-slate-200'"
+                  class="px-2.5 py-1 text-xs rounded-lg transition-all">
+                  {{ p.name }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Matrix Table View -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div 
+              v-for="c in classes" 
+              :key="c.id"
+              class="bg-slate-50/70 border border-slate-200 rounded-xl p-3.5 space-y-2 hover:border-indigo-300 transition-all">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 text-sm">{{ c.name }}</span>
+                <span class="text-[10px] text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full">導師: {{ c.homeroom }}</span>
+              </div>
+
+              <div v-if="getClassLesson(c.name, matrixDay, matrixPeriod)" 
+                   :class="getSubjectStyle(getClassLesson(c.name, matrixDay, matrixPeriod).subject)"
+                   class="p-3 rounded-xl border flex flex-col items-center justify-center text-center shadow-2xs">
+                <span class="font-bold text-sm">{{ getClassLesson(c.name, matrixDay, matrixPeriod).subject }}</span>
+                <span v-if="getClassLesson(c.name, matrixDay, matrixPeriod).teacher" class="text-xs font-semibold mt-1 bg-white/70 px-2 py-0.5 rounded-md text-slate-800">
+                  <i class="fa-solid fa-chalkboard-user mr-1 text-[10px] text-indigo-600"></i>
+                  {{ getClassLesson(c.name, matrixDay, matrixPeriod).teacher }}
+                </span>
+                <span v-else class="text-xs text-slate-500 mt-1 font-normal">(無指導教師)</span>
+              </div>
+              <div v-else class="p-3 bg-white border border-dashed border-slate-300 rounded-xl text-center text-slate-400 text-xs italic">
+                無課務
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 4: FREE PERIOD & SUBSTITUTE FINDER -->
+      <section v-if="activeTab === 'free_periods'">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-user-clock text-indigo-600"></i>
+                <span>教師空堂與代課檢索系統</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">選取指定時間，快速查詢當前時段無課務的可用教師名單</p>
+            </div>
+
+            <!-- Time Selector -->
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                <span class="text-xs text-slate-500 px-2 font-medium">星期:</span>
+                <select v-model="freeDay" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-800 focus:outline-none">
+                  <option v-for="d in days" :key="d" :value="d">星期{{ d }}</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                <span class="text-xs text-slate-500 px-2 font-medium">節次:</span>
+                <select v-model="freePeriod" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-800 focus:outline-none">
+                  <option v-for="p in periods" :key="p.id" :value="p.id">{{ p.name }} ({{ p.time }})</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                <span class="text-xs text-slate-500 px-2 font-medium">領域:</span>
+                <select v-model="freeCategory" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-800 focus:outline-none">
+                  <option value="全部">全部領域</option>
+                  <option v-for="cat in ['語文', '數學', '自然', '社會', '藝能']" :key="cat" :value="cat">{{ cat }}</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Free Teachers Results Grid -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+              <span>在 <strong class="text-indigo-600">星期{{ freeDay }} {{ periods.find(p => p.id === freePeriod)?.name }}</strong> 無排課之教師：</span>
+              <span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">共 {{ availableFreeTeachers.length }} 位教師空堂</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+              <div 
+                v-for="t in availableFreeTeachers" 
+                :key="t.id"
+                @click="selectedTeacherId = t.id; activeTab = 'teacher'"
+                class="bg-slate-50 hover:bg-indigo-50/50 border border-slate-200 hover:border-indigo-300 p-3 rounded-xl transition-all cursor-pointer flex items-center justify-between group">
+                <div class="flex items-center space-x-3">
+                  <div class="w-9 h-9 rounded-xl bg-slate-200 text-slate-700 font-bold flex items-center justify-center text-xs group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                    {{ t.name.charAt(0) }}
+                  </div>
+                  <div>
+                    <div class="font-bold text-slate-800 text-sm group-hover:text-indigo-900">{{ t.name }} 老師</div>
+                    <div class="text-[11px] text-slate-500">{{ t.subject }} ({{ t.category }})</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-medium">空堂</span>
+                  <div class="text-[10px] text-slate-400 mt-1">每週 {{ getTeacherTotalHours(t) }} 節</div>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="availableFreeTeachers.length === 0" class="text-center py-12 text-slate-400">
+              <i class="fa-solid fa-calendar-xmark text-3xl text-slate-300 mb-2 block"></i>
+              該時段無可用的空堂教師
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 5: STATISTICS & ANALYTICS -->
+      <section v-if="activeTab === 'stats'">
+        <div class="space-y-6">
+          
+          <!-- Key Metrics Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-chalkboard-user"></i>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500 font-medium">暑輔任課教師</span>
+                <div class="text-xl font-bold text-slate-900">{{ teachers.length }} 位</div>
+              </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-school"></i>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500 font-medium">參與輔導班級</span>
+                <div class="text-xl font-bold text-slate-900">{{ classes.length }} 班</div>
+              </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-book-open"></i>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500 font-medium">全校開課總總節數</span>
+                <div class="text-xl font-bold text-slate-900">{{ classes.length * 20 }} 節/週</div>
+              </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+              <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500 font-medium">教師平均授課節數</span>
+                <div class="text-xl font-bold text-slate-900">{{ (200 / teachers.length).toFixed(1) }} 節/人</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subject Hours Distribution Breakdown -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+              <i class="fa-solid fa-chart-bar text-indigo-600"></i>
+              <span>學科總授課節數統計 (全校 200 節課時)</span>
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div 
+                v-for="(count, subj) in globalSubjectStats" 
+                :key="subj"
+                class="p-3.5 rounded-xl border flex items-center justify-between"
+                :class="getSubjectStyle(subj)">
+                <div>
+                  <span class="font-bold text-sm">{{ subj }}</span>
+                  <span class="text-xs text-slate-500 block">全校總開課</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-lg font-bold">{{ count }} 節</span>
+                  <span class="text-[10px] opacity-75 block font-mono">{{ ((count / 200) * 100).toFixed(1) }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Teacher Workload Table -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-indigo-600"></i>
+              <span>全校任課教師節數總覽表</span>
+            </h3>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-600 uppercase text-[11px] font-semibold border-b">
+                    <th class="p-2.5">編號</th>
+                    <th class="p-2.5">姓名</th>
+                    <th class="p-2.5">領域科目</th>
+                    <th class="p-2.5 text-center">授課節數</th>
+                    <th class="p-2.5">任教班級明細</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr v-for="t in teachers" :key="t.id" class="hover:bg-slate-50">
+                    <td class="p-2.5 font-mono text-slate-400">{{ t.id }}</td>
+                    <td class="p-2.5 font-bold text-slate-800">{{ t.name }}</td>
+                    <td class="p-2.5">
+                      <span :class="getCategoryBadgeClass(t.category)" class="px-2 py-0.5 rounded-md text-xs font-medium">
+                        {{ t.subject }}
+                      </span>
+                    </td>
+                    <td class="p-2.5 text-center font-bold text-indigo-600">{{ getTeacherTotalHours(t) }} 節</td>
+                    <td class="p-2.5">
+                      <div class="flex flex-wrap gap-1">
+                        <span v-for="c in getTeacherUniqueClasses(t)" :key="c" class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[11px]">
+                          {{ c }}
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto py-4 text-center text-xs text-slate-500 no-print">
+      <div class="max-w-7xl mx-auto px-4">
+        <p>雲林縣立虎尾國民中學 115學年度暑期輔導課程查詢系統 &copy; 2026</p>
+        <p class="mt-0.5 text-slate-400">實施日期：115.08.03 ~ 115.08.21 | 列印日期：115.07.28</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const { createApp, ref, computed } = Vue;
+
+    // Days & Periods Constants
+    const DAYS = ['一', '二', '三', '四', '五'];
+    const PERIODS = [
+      { id: 1, name: '第一節', time: '08:30 - 09:15' },
+      { id: 2, name: '第二節', time: '09:25 - 10:10' },
+      { id: 3, name: '第三節', time: '10:20 - 11:05' },
+      { id: 4, name: '第四節', time: '11:15 - 12:00' }
+    ];
+
+    // Comprehensive Teacher Dataset based on PDF: 001_2.pdf
+    const TEACHERS_DATA = [
+      { id: "001", name: "郭晏柔", subject: "公民", category: "社會", schedule: {
+        "四_1": { class: "7年1班", subject: "週會" },
+        "三_2": { class: "7年4班", subject: "公民" },
+        "五_2": { class: "7年3班", subject: "公民" },
+        "一_3": { class: "7年2班", subject: "公民" },
+        "一_4": { class: "7年1班", subject: "公民" }
+      }},
+      { id: "002", name: "周思穎", subject: "國文", category: "語文", schedule: {
+        "二_1": { class: "8年2班", subject: "國文" },
+        "四_1": { class: "7年4班", subject: "週會" },
+        "二_2": { class: "8年2班", subject: "國文" },
+        "三_2": { class: "8年2班", subject: "國文" },
+        "三_3": { class: "8年2班", subject: "國文" }
+      }},
+      { id: "003", name: "黃雪梅", subject: "國文", category: "語文", schedule: {
+        "三_1": { class: "9年3班", subject: "國文" },
+        "三_2": { class: "9年3班", subject: "國文" },
+        "五_3": { class: "9年3班", subject: "國文" }
+      }},
+      { id: "004", name: "黃淑英", subject: "國文", category: "語文", schedule: {
+        "一_1": { class: "7年1班", subject: "團體活動" },
+        "二_2": { class: "7年1班", subject: "國文" },
+        "三_3": { class: "7年1班", subject: "國文" },
+        "五_1": { class: "7年1班", subject: "團體活動" },
+        "五_3": { class: "7年1班", subject: "國文" },
+        "一_3": { class: "8年3班", subject: "國文" },
+        "二_1": { class: "8年3班", subject: "國文" },
+        "三_4": { class: "8年3班", subject: "國文" },
+        "五_4": { class: "8年3班", subject: "國文" }
+      }},
+      { id: "005", name: "陳若葳", subject: "國文", category: "語文", schedule: {
+        "四_1": { class: "9年1班", subject: "國文" },
+        "五_1": { class: "8年1班", subject: "國文" },
+        "四_2": { class: "8年1班", subject: "國文" },
+        "二_3": { class: "9年1班", subject: "社團" },
+        "三_3": { class: "8年1班", subject: "國文" },
+        "五_3": { class: "9年1班", subject: "國文" },
+        "二_4": { class: "9年1班", subject: "社團" },
+        "三_4": { class: "8年1班", subject: "國文" },
+        "五_4": { class: "9年1班", subject: "國文" }
+      }},
+      { id: "006", name: "吳昊霖", subject: "國文", category: "語文", schedule: {
+        "五_1": { class: "9年4班", subject: "國文" },
+        "五_2": { class: "9年4班", subject: "國文" },
+        "一_3": { class: "7年4班", subject: "國文" },
+        "二_3": { class: "7年4班", subject: "社團" },
+        "三_3": { class: "9年4班", subject: "國文" },
+        "一_4": { class: "7年4班", subject: "國文" },
+        "二_4": { class: "7年4班", subject: "社團" },
+        "三_4": { class: "7年4班", subject: "國文" }
+      }},
+      { id: "007", name: "蔣秋美", subject: "國文", category: "語文", schedule: {
+        "一_2": { class: "7年3班", subject: "國文" },
+        "五_2": { class: "7年2班", subject: "國文" },
+        "四_3": { class: "7年3班", subject: "國文" },
+        "一_4": { class: "7年2班", subject: "國文" },
+        "三_4": { class: "7年2班", subject: "國文" },
+        "五_4": { class: "7年3班", subject: "國文" }
+      }},
+      { id: "008", name: "黃珮真", subject: "英語", category: "語文", schedule: {
+        "二_1": { class: "7年2班", subject: "英語" },
+        "三_1": { class: "7年4班", subject: "英語" },
+        "二_2": { class: "7年4班", subject: "英語" },
+        "五_3": { class: "7年2班", subject: "英語" },
+        "四_2": { class: "7年2班", subject: "英語" },
+        "四_3": { class: "7年4班", subject: "英語" }
+      }},
+      { id: "009", name: "陳怡伶", subject: "英語", category: "語文", schedule: {
+        "四_2": { class: "7年1班", subject: "英語" },
+        "四_3": { class: "7年1班", subject: "英語" },
+        "五_4": { class: "7年1班", subject: "英語" }
+      }},
+      { id: "010", name: "黃淑敏", subject: "英語", category: "語文", schedule: {
+        "一_1": { class: "9年3班", subject: "團體活動" },
+        "三_1": { class: "8年2班", subject: "英語" },
+        "五_1": { class: "8年3班", subject: "英語" },
+        "一_2": { class: "8年3班", subject: "英語" },
+        "四_2": { class: "8年2班", subject: "英語" },
+        "五_2": { class: "9年3班", subject: "英語" },
+        "三_3": { class: "8年3班", subject: "英語" },
+        "四_3": { class: "9年3班", subject: "英語" },
+        "一_4": { class: "8年2班", subject: "英語" },
+        "三_4": { class: "9年3班", subject: "英語" }
+      }},
+      { id: "011", name: "林明德", subject: "英語", category: "語文", schedule: {
+        "二_1": { class: "9年4班", subject: "英語" },
+        "三_1": { class: "9年4班", subject: "英語" },
+        "四_1": { class: "9年4班", subject: "英語" },
+        "一_2": { class: "8年1班", subject: "英語" },
+        "二_2": { class: "7年3班", subject: "英語" },
+        "三_2": { class: "8年1班", subject: "英語" },
+        "四_2": { class: "7年3班", subject: "英語" },
+        "一_4": { class: "7年3班", subject: "英語" },
+        "四_4": { class: "8年1班", subject: "英語" }
+      }},
+      { id: "012", name: "蔡頤庭", subject: "英語", category: "語文", schedule: {
+        "二_1": { class: "9年1班", subject: "英語" },
+        "三_2": { class: "9年1班", subject: "英語" },
+        "三_3": { class: "9年1班", subject: "英語" }
+      }},
+      { id: "013", name: "林春池", subject: "綜合", category: "藝能", schedule: {
+        "四_1": { class: "7年2班", subject: "週會" },
+        "二_3": { class: "7年2班", subject: "社團" },
+        "二_4": { class: "7年2班", subject: "社團" }
+      }},
+      { id: "014", name: "沈之敏", subject: "數學", category: "數學", schedule: {
+        "三_1": { class: "9年1班", subject: "數學" },
+        "四_1": { class: "7年3班", subject: "週會" },
+        "五_2": { class: "9年1班", subject: "數學" },
+        "四_4": { class: "9年1班", subject: "數學" }
+      }},
+      { id: "015", name: "吳淑琳", subject: "數學", category: "數學", schedule: {
+        "一_1": { class: "7年2班", subject: "團體活動" },
+        "三_1": { class: "7年2班", subject: "數學" },
+        "四_1": { class: "8年3班", subject: "數學" },
+        "五_1": { class: "7年2班", subject: "團體活動" },
+        "一_2": { class: "7年2班", subject: "數學" },
+        "三_3": { class: "7年4班", subject: "數學" },
+        "四_3": { class: "7年2班", subject: "數學" },
+        "五_3": { class: "8年3班", subject: "數學" },
+        "一_4": { class: "8年3班", subject: "數學" },
+        "四_4": { class: "7年4班", subject: "數學" },
+        "五_4": { class: "7年4班", subject: "數學" }
+      }},
+      { id: "016", name: "程靜芬", subject: "數學", category: "數學", schedule: {
+        "一_1": { class: "8年1班", subject: "團體活動" },
+        "二_1": { class: "8年1班", subject: "數學" },
+        "四_1": { class: "8年2班", subject: "數學" },
+        "二_2": { class: "8年1班", subject: "數學" },
+        "五_2": { class: "8年2班", subject: "數學" },
+        "四_4": { class: "8年2班", subject: "數學" },
+        "五_4": { class: "8年1班", subject: "數學" }
+      }},
+      { id: "017", name: "張順閔", subject: "數學", category: "數學", schedule: {
+        "二_1": { class: "7年3班", subject: "數學" },
+        "三_1": { class: "7年1班", subject: "數學" },
+        "四_1": { class: "9年3班", subject: "數學" },
+        "一_2": { class: "7年1班", subject: "數學" },
+        "二_2": { class: "9年3班", subject: "數學" },
+        "四_2": { class: "9年4班", subject: "數學" },
+        "五_2": { class: "7年1班", subject: "數學" },
+        "一_3": { class: "9年4班", subject: "數學" },
+        "三_3": { class: "9年3班", subject: "數學" },
+        "五_3": { class: "9年4班", subject: "數學" },
+        "三_4": { class: "7年3班", subject: "數學" },
+        "四_4": { class: "7年3班", subject: "數學" }
+      }},
+      { id: "018", name: "林永欽", subject: "自然", category: "自然", schedule: {
+        "一_1": { class: "8年2班", subject: "團體活動" },
+        "二_1": { class: "7年1班", subject: "自然" },
+        "二_2": { class: "7年2班", subject: "自然" },
+        "三_2": { class: "7年3班", subject: "自然" },
+        "一_3": { class: "7年1班", subject: "自然" },
+        "五_3": { class: "7年3班", subject: "自然" },
+        "五_4": { class: "7年2班", subject: "自然" }
+      }},
+      { id: "019", name: "王迪元", subject: "自然", category: "自然", schedule: {
+        "五_1": { class: "9年1班", subject: "自然" },
+        "一_2": { class: "9年1班", subject: "自然" },
+        "四_2": { class: "9年1班", subject: "自然" }
+      }},
+      { id: "020", name: "余慧珊", subject: "自然", category: "自然", schedule: {
+        "一_1": { class: "8年3班", subject: "團體活動" },
+        "二_1": { class: "9年3班", subject: "自然" },
+        "三_1": { class: "8年3班", subject: "自然" },
+        "一_2": { class: "9年4班", subject: "自然" },
+        "三_2": { class: "8年3班", subject: "自然" },
+        "四_2": { class: "9年3班", subject: "自然" },
+        "二_3": { class: "7年3班", subject: "社團" },
+        "一_4": { class: "9年3班", subject: "自然" },
+        "二_4": { class: "7年3班", subject: "社團" },
+        "三_4": { class: "9年4班", subject: "自然" },
+        "四_4": { class: "9年4班", subject: "自然" }
+      }},
+      { id: "021", name: "沈育琳", subject: "自然", category: "自然", schedule: {
+        "一_2": { class: "8年2班", subject: "自然" },
+        "一_3": { class: "8年1班", subject: "自然" },
+        "四_3": { class: "8年1班", subject: "自然" },
+        "五_3": { class: "8年2班", subject: "自然" }
+      }},
+      { id: "022", name: "廖彥甄", subject: "歷史", category: "社會", schedule: {
+        "四_1": { class: "8年1班", subject: "歷史" },
+        "五_1": { class: "8年2班", subject: "公民" },
+        "二_2": { class: "8年3班", subject: "歷史" },
+        "三_2": { class: "9年4班", subject: "歷史" },
+        "五_2": { class: "8年1班", subject: "公民" },
+        "四_3": { class: "9年1班", subject: "歷史" },
+        "三_4": { class: "8年2班", subject: "歷史" },
+        "四_4": { class: "8年3班", subject: "公民" },
+        "五_4": { class: "9年3班", subject: "歷史" }
+      }},
+      { id: "023", name: "王如立", subject: "地理", category: "社會", schedule: {
+        "一_1": { class: "7年3班", subject: "團體活動" },
+        "五_1": { class: "7年3班", subject: "團體活動" },
+        "四_2": { class: "8年3班", subject: "地理" },
+        "一_3": { class: "9年3班", subject: "地理" },
+        "四_3": { class: "8年2班", subject: "地理" },
+        "五_3": { class: "8年1班", subject: "地理" },
+        "一_4": { class: "9年1班", subject: "地理" },
+        "五_4": { class: "9年4班", subject: "地理" }
+      }},
+      { id: "024", name: "王雅燁", subject: "公民", category: "社會", schedule: {
+        "一_3": { class: "9年1班", subject: "公民" },
+        "四_3": { class: "9年4班", subject: "公民" },
+        "四_4": { class: "9年3班", subject: "公民" }
+      }},
+      { id: "025", name: "黃國興", subject: "社團", category: "藝能", schedule: {
+        "二_3": { class: "7年1班", subject: "社團" },
+        "二_4": { class: "7年1班", subject: "社團" }
+      }},
+      { id: "026", name: "賴政澤", subject: "資訊科技", category: "藝能", schedule: {
+        "一_2": { class: "7年4班", subject: "資訊科技" },
+        "二_2": { class: "9年1班", subject: "資訊科技" },
+        "三_2": { class: "7年1班", subject: "資訊科技" },
+        "五_1": { class: "9年3班", subject: "資訊科技" },
+        "一_3": { class: "7年3班", subject: "資訊科技" },
+        "一_4": { class: "9年4班", subject: "資訊科技" },
+        "四_4": { class: "7年2班", subject: "資訊科技" }
+      }},
+      { id: "027", name: "鄭玫芬", subject: "綜合", category: "藝能", schedule: {
+        "一_1": { class: "7年4班", subject: "團體活動" },
+        "五_1": { class: "7年4班", subject: "團體活動" }
+      }},
+      { id: "028", name: "陳麗秋", subject: "自然", category: "自然", schedule: {
+        "二_1": { class: "7年4班", subject: "自然" },
+        "四_2": { class: "7年4班", subject: "自然" }
+      }},
+      { id: "029", name: "張詠明", subject: "體育", category: "藝能", schedule: {
+        "一_1": { class: "9年4班", subject: "團體活動" },
+        "三_1": { class: "8年1班", subject: "體育" },
+        "二_2": { class: "9年4班", subject: "體育" },
+        "五_2": { class: "8年3班", subject: "體育" },
+        "三_3": { class: "7年2班", subject: "體育" },
+        "五_3": { class: "7年4班", subject: "體育" },
+        "三_4": { class: "7年1班", subject: "體育" }
+      }},
+      { id: "031", name: "李震瑜", subject: "體育", category: "藝能", schedule: {
+        "一_2": { class: "9年3班", subject: "體育" },
+        "一_3": { class: "8年2班", subject: "體育" },
+        "三_3": { class: "7年3班", subject: "體育" },
+        "三_4": { class: "9年1班", subject: "體育" }
+      }},
+      { id: "033", name: "蔡軫如", subject: "社團", category: "藝能", schedule: {
+        "二_3": { class: "9年4班", subject: "社團" },
+        "二_4": { class: "9年4班", subject: "社團" }
+      }},
+      { id: "034", name: "程子齊", subject: "社團", category: "藝能", schedule: {
+        "二_3": { class: "9年3班", subject: "社團" },
+        "二_4": { class: "9年3班", subject: "社團" }
+      }},
+      { id: "035", name: "徐羽彤", subject: "美術", category: "藝能", schedule: {
+        "一_1": { class: "9年1班", subject: "團體活動" },
+        "一_4": { class: "8年1班", subject: "美術" },
+        "三_1": { class: "7年3班", subject: "美術" },
+        "三_2": { class: "7年2班", subject: "美術" },
+        "四_3": { class: "8年3班", subject: "美術" },
+        "五_2": { class: "7年4班", subject: "美術" },
+        "四_4": { class: "7年1班", subject: "美術" },
+        "五_4": { class: "8年2班", subject: "美術" }
+      }},
+      { id: "037", name: "蔡金順", subject: "社團", category: "藝能", schedule: {
+        "二_3": { class: "8年1班", subject: "社團" },
+        "二_4": { class: "8年1班", subject: "社團" }
+      }},
+      { id: "038", name: "陳明心", subject: "社團", category: "藝能", schedule: {
+        "二_3": { class: "8年2班", subject: "社團" },
+        "二_4": { class: "8年2班", subject: "社團" }
+      }}
+    ];
+
+    // 未指定授課教師之班級課程（如：8年3班社團）
+    const UNASSIGNED_LESSONS = [
+      { class: "8年3班", day: "二", period: 3, subject: "社團", teacher: "" },
+      { class: "8年3班", day: "二", period: 4, subject: "社團", teacher: "" }
+    ];
+
+    // Class Definitions based on PDF: 71_2.pdf
+    const CLASSES_DATA = [
+      { id: "701", name: "7年1班", grade: 7, homeroom: "黃淑英" },
+      { id: "702", name: "7年2班", grade: 7, homeroom: "吳淑琳" },
+      { id: "703", name: "7年3班", grade: 7, homeroom: "王如立" },
+      { id: "704", name: "7年4班", grade: 7, homeroom: "鄭玫芬" },
+      { id: "801", name: "8年1班", grade: 8, homeroom: "程靜芬" },
+      { id: "802", name: "8年2班", grade: 8, homeroom: "林永欽" },
+      { id: "803", name: "8年3班", grade: 8, homeroom: "余慧珊" },
+      { id: "901", name: "9年1班", grade: 9, homeroom: "徐羽彤" },
+      { id: "903", name: "9年3班", grade: 9, homeroom: "黃淑敏" },
+      { id: "904", name: "9年4班", grade: 9, homeroom: "張詠明" }
+    ];
+
+    createApp({
+      setup() {
+        const activeTab = ref('class');
+        const searchQuery = ref('');
+        
+        // Data sources
+        const teachers = ref(TEACHERS_DATA);
+        const classes = ref(CLASSES_DATA);
+        const days = ref(DAYS);
+        const periods = ref(PERIODS);
+
+        // Teacher Query State
+        const selectedTeacherId = ref("001");
+        const teacherCategoryFilter = ref("全部");
+
+        // Class Query State
+        const selectedClassId = ref("803");
+        const selectedGradeFilter = ref("全部");
+
+        // Matrix View State
+        const matrixDay = ref("二");
+        const matrixPeriod = ref(3);
+
+        // Free Period Search State
+        const freeDay = ref("二");
+        const freePeriod = ref(3);
+        const freeCategory = ref("全部");
+
+        // Computed Properties
+        const selectedTeacher = computed(() => {
+          return teachers.value.find(t => t.id === selectedTeacherId.value) || teachers.value[0];
+        });
+
+        const selectedClass = computed(() => {
+          return classes.value.find(c => c.id === selectedClassId.value) || classes.value[0];
+        });
+
+        // Filtered Teacher List
+        const filteredTeachers = computed(() => {
+          let list = teachers.value;
+          if (teacherCategoryFilter.value !== "全部") {
+            list = list.filter(t => t.category === teacherCategoryFilter.value);
+          }
+          if (searchQuery.value.trim()) {
+            const q = searchQuery.value.trim().toLowerCase();
+            list = list.filter(t => 
+              t.name.toLowerCase().includes(q) || 
+              t.subject.toLowerCase().includes(q) || 
+              t.id.includes(q)
+            );
+          }
+          return list;
+        });
+
+        // Filtered Class List
+        const filteredClasses = computed(() => {
+          let list = classes.value;
+          if (selectedGradeFilter.value !== "全部") {
+            const targetGrade = parseInt(selectedGradeFilter.value.replace('年級', ''));
+            list = list.filter(c => c.grade === targetGrade);
+          }
+          if (searchQuery.value.trim()) {
+            const q = searchQuery.value.trim().toLowerCase();
+            list = list.filter(c => 
+              c.name.toLowerCase().includes(q) || 
+              c.homeroom.toLowerCase().includes(q)
+            );
+          }
+          return list;
+        });
+
+        // Available Free Teachers for selected day & period
+        const availableFreeTeachers = computed(() => {
+          const slotKey = `${freeDay.value}_${freePeriod.value}`;
+          return teachers.value.filter(t => {
+            const hasLesson = !!t.schedule[slotKey];
+            const matchCat = freeCategory.value === "全部" || t.category === freeCategory.value;
+            return !hasLesson && matchCat;
+          });
+        });
+
+        // Global Subject Hours Breakdown
+        const globalSubjectStats = computed(() => {
+          const stats = {};
+          teachers.value.forEach(t => {
+            Object.values(t.schedule).forEach(slot => {
+              const subj = slot.subject;
+              stats[subj] = (stats[subj] || 0) + 1;
+            });
+          });
+          UNASSIGNED_LESSONS.forEach(u => {
+            stats[u.subject] = (stats[u.subject] || 0) + 1;
+          });
+          return stats;
+        });
+
+        // Helper Functions
+        const getTeacherTotalHours = (teacher) => {
+          return teacher && teacher.schedule ? Object.keys(teacher.schedule).length : 0;
+        };
+
+        const getTeacherUniqueClasses = (teacher) => {
+          if (!teacher || !teacher.schedule) return [];
+          const clsSet = new Set();
+          Object.values(teacher.schedule).forEach(s => clsSet.add(s.class));
+          return Array.from(clsSet);
+        };
+
+        const getTeacherActiveDays = (teacher) => {
+          if (!teacher || !teacher.schedule) return 0;
+          const daySet = new Set();
+          Object.keys(teacher.schedule).forEach(key => daySet.add(key.split('_')[0]));
+          return daySet.size;
+        };
+
+        const getLesson = (type, id, day, period) => {
+          const key = `${day}_${period}`;
+          if (type === 'teacher') {
+            const t = teachers.value.find(item => item.id === id);
+            return t && t.schedule[key] ? t.schedule[key] : null;
+          }
+          return null;
+        };
+
+        const getClassLesson = (className, day, period) => {
+          const key = `${day}_${period}`;
+          for (let t of teachers.value) {
+            if (t.schedule[key] && t.schedule[key].class === className) {
+              return {
+                subject: t.schedule[key].subject,
+                teacher: t.name,
+                teacherId: t.id
+              };
+            }
+          }
+          const unassigned = UNASSIGNED_LESSONS.find(
+            item => item.class === className && item.day === day && item.period === period
+          );
+          if (unassigned) {
+            return {
+              subject: unassigned.subject,
+              teacher: unassigned.teacher || "",
+              teacherId: null
+            };
+          }
+          return null;
+        };
+
+        const getClassSubjectBreakdown = (className) => {
+          const breakdown = {};
+          days.value.forEach(d => {
+            periods.value.forEach(p => {
+              const lesson = getClassLesson(className, d, p.id);
+              if (lesson) {
+                breakdown[lesson.subject] = (breakdown[lesson.subject] || 0) + 1;
+              }
+            });
+          });
+          return breakdown;
+        };
+
+        const getCategoryBadgeClass = (category) => {
+          switch(category) {
+            case '語文': return 'badge-chinese';
+            case '數學': return 'badge-math';
+            case '自然': return 'badge-science';
+            case '社會': return 'badge-social';
+            case '藝能': return 'badge-art';
+            default: return 'badge-activity';
+          }
+        };
+
+        const getSubjectStyle = (subject) => {
+          if (subject.includes('國文')) return 'bg-chinese';
+          if (subject.includes('英語')) return 'bg-english';
+          if (subject.includes('數學')) return 'bg-math';
+          if (subject.includes('自然')) return 'bg-science';
+          if (subject.includes('歷史') || subject.includes('地理') || subject.includes('公民')) return 'bg-social';
+          if (subject.includes('美術') || subject.includes('體育') || subject.includes('資訊') || subject.includes('社團')) return 'bg-art';
+          return 'bg-activity';
+        };
+
+        const switchToTeacherByName = (teacherName) => {
+          const t = teachers.value.find(item => item.name === teacherName);
+          if (t) {
+            selectedTeacherId.value = t.id;
+            activeTab.value = 'teacher';
+          }
+        };
+
+        const switchToClass = (className) => {
+          const c = classes.value.find(item => item.name === className);
+          if (c) {
+            selectedClassId.value = c.id;
+            activeTab.value = 'class';
+          }
+        };
+
+        return {
+          activeTab,
+          searchQuery,
+          teachers,
+          classes,
+          days,
+          periods,
+          selectedTeacherId,
+          teacherCategoryFilter,
+          selectedClassId,
+          selectedGradeFilter,
+          matrixDay,
+          matrixPeriod,
+          freeDay,
+          freePeriod,
+          freeCategory,
+          selectedTeacher,
+          selectedClass,
+          filteredTeachers,
+          filteredClasses,
+          availableFreeTeachers,
+          globalSubjectStats,
+          getTeacherTotalHours,
+          getTeacherUniqueClasses,
+          getTeacherActiveDays,
+          getLesson,
+          getClassLesson,
+          getClassSubjectBreakdown,
+          getCategoryBadgeClass,
+          getSubjectStyle,
+          switchToTeacherByName,
+          switchToClass
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
